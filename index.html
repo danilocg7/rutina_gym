@@ -438,6 +438,18 @@
     width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line-strong);
     background:var(--surface);color:var(--red-deep);font-size:14px;flex-shrink:0;
   }
+  .ce-edit{
+    width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line-strong);
+    background:var(--surface);color:var(--ink-soft);font-size:13px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ce-edit svg{width:14px;height:14px;}
+  .ce-actions{display:flex;gap:6px;flex-shrink:0;}
+  .ce-group-title{
+    font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;
+    letter-spacing:.06em;margin:16px 0 4px;
+  }
+  .ce-group-title:first-child{margin-top:0;}
 
   .food-row{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);
@@ -660,9 +672,9 @@
       <button class="btn-primary" id="saveLabelsBtn" style="margin-top:12px;">Guardar cambios</button>
     </div>
 
-    <div class="section-eyebrow" style="margin-top:22px;">Agregar ejercicio fijo</div>
-    <p class="note-italic" style="margin-bottom:14px;">Lo que agregues acá queda para siempre en la rutina de ese día — no es algo puntual de una fecha.</p>
-    <div class="info-card" style="border-style:solid;">
+    <div class="section-eyebrow" style="margin-top:22px;" id="ceFormEyebrow">Agregar ejercicio fijo</div>
+    <p class="note-italic" style="margin-bottom:14px;">Lo que agregues, edites o quites acá queda así para siempre en la rutina de ese día — no es algo puntual de una fecha.</p>
+    <div class="info-card" id="ceFormCard" style="border-style:solid;">
       <div class="field-label" style="margin-top:0;">Día</div>
       <select id="ceDayType" class="form-input">
         <option value="warmup">Calentamiento (todos los días)</option>
@@ -677,6 +689,8 @@
         <input type="text" id="ceNewSection" class="form-input" placeholder="Nombre de la nueva sección" style="display:none;margin-top:8px;">
       </div>
 
+      <p class="note-italic" id="ceEditingNote" style="display:none;margin-bottom:12px;"></p>
+
       <div class="field-label">Ejercicio</div>
       <input type="text" id="ceName" class="form-input" placeholder="Nombre del ejercicio">
 
@@ -687,9 +701,11 @@
       <input type="url" id="ceLink" class="form-input" placeholder="https://...">
 
       <button class="btn-primary" id="ceAddBtn" style="margin-top:16px;">Agregar ejercicio</button>
+      <button class="btn-clear-day" id="ceCancelEdit" style="display:none;">Cancelar edición</button>
     </div>
 
-    <div class="section-eyebrow" style="margin-top:22px;">Tus ejercicios agregados</div>
+    <div class="section-eyebrow" style="margin-top:22px;">Ejercicios de tu rutina</div>
+    <p class="note-italic" style="margin-bottom:14px;">Tocá el lápiz para editar un ejercicio (incluidos los de tu rutina base), o el tacho para quitarlo.</p>
     <div id="ceList"></div>
   </section>
 
@@ -894,6 +910,8 @@ let entries = {};
 let customExercises = [];
 let routineLabels = {}; // { A:{label}, B:{label} } — nombres personalizados de cada día
 let sectionNotes = { warmup:'', mobility:'' }; // comentarios opcionales del usuario
+let baseOverrides = {}; // { [exerciseKey]: {removed:true} | {name,detail,link} } — ediciones a la rutina base
+let editingTarget = null; // null | {kind:'custom', id} | {kind:'base', key, dayType, section}
 let useBaseRoutine = true; // false = el usuario eligió empezar su rutina de cero
 let currentView = 'calendar';
 let calMonthDate = new Date();
@@ -956,6 +974,7 @@ async function loadUserData(){
       customExercises = [];
       routineLabels = {};
       sectionNotes = { warmup:'', mobility:'' };
+      baseOverrides = {};
       useBaseRoutine = true;
       return { isNew: true };
     }
@@ -964,6 +983,7 @@ async function loadUserData(){
     customExercises = (typeof data.customExercisesJson === 'string') ? JSON.parse(data.customExercisesJson) : [];
     routineLabels = (typeof data.routineLabelsJson === 'string') ? JSON.parse(data.routineLabelsJson) : {};
     sectionNotes = (typeof data.sectionNotesJson === 'string') ? JSON.parse(data.sectionNotesJson) : { warmup:'', mobility:'' };
+    baseOverrides = (typeof data.baseOverridesJson === 'string') ? JSON.parse(data.baseOverridesJson) : {};
     useBaseRoutine = (typeof data.useBaseRoutine === 'boolean') ? data.useBaseRoutine : true;
     return { isNew: false };
   }catch(e){
@@ -972,6 +992,7 @@ async function loadUserData(){
     customExercises = [];
     routineLabels = {};
     sectionNotes = { warmup:'', mobility:'' };
+    baseOverrides = {};
     useBaseRoutine = true;
     return { isNew: false };
   }
@@ -993,6 +1014,18 @@ async function saveCustomExercises(){
   try{
     await userDocRef().set({
       customExercisesJson: JSON.stringify(customExercises),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge:true });
+  }catch(e){
+    console.error('No se pudo guardar', e);
+    showToast('No se pudo guardar — revisá tu conexión');
+  }
+}
+
+async function saveBaseOverrides(){
+  try{
+    await userDocRef().set({
+      baseOverridesJson: JSON.stringify(baseOverrides),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge:true });
   }catch(e){
@@ -1023,6 +1056,7 @@ async function saveOnboardingChoice(){
       customExercisesJson: JSON.stringify(customExercises),
       routineLabelsJson: JSON.stringify(routineLabels),
       sectionNotesJson: JSON.stringify(sectionNotes),
+      baseOverridesJson: JSON.stringify(baseOverrides),
       useBaseRoutine: useBaseRoutine,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge:true });
@@ -1050,6 +1084,10 @@ function startRealtimeSync(){
     }
     if (typeof data.sectionNotesJson === 'string'){
       sectionNotes = JSON.parse(data.sectionNotesJson);
+      changedExercises = true;
+    }
+    if (typeof data.baseOverridesJson === 'string'){
+      baseOverrides = JSON.parse(data.baseOverridesJson);
       changedExercises = true;
     }
     if (typeof data.useBaseRoutine === 'boolean' && data.useBaseRoutine !== useBaseRoutine){
@@ -1472,39 +1510,129 @@ function updateSectionOptions(){
   }
 }
 
+function getAllManagedExercises(){
+  const groups = [];
+  const warmup = getWarmupItems();
+  if (warmup.length) groups.push({ label:'Calentamiento', items: warmup });
+  const mobility = getMobilityItems();
+  if (mobility.length) groups.push({ label:'Movilidad', items: mobility });
+  ['A','B'].forEach(id=>{
+    const meta = getRoutineMeta(id);
+    getSectionsForDay(id).forEach(sec=>{
+      if (sec.exercises.length) groups.push({ label: meta.label+' · '+sec.name, items: sec.exercises });
+    });
+  });
+  return groups;
+}
+
 function renderEditarList(){
   const el = document.getElementById('ceList');
-  if (!customExercises.length){
-    el.innerHTML = '<div class="empty-state">Todavía no agregaste ejercicios fijos.<br>Los que agregues acá van a aparecer siempre en el día correspondiente.</div>';
+  const groups = getAllManagedExercises();
+  if (!groups.length){
+    el.innerHTML = '<div class="empty-state">Todavía no tenés ejercicios cargados.<br>Agregá el primero desde el formulario de arriba.</div>';
     return;
   }
-  el.innerHTML = customExercises.map(ce=>{
-    const dayLabel = ce.dayType === 'A' ? 'Lunes y jueves' : ce.dayType === 'B' ? 'Martes y viernes' : ce.dayType === 'warmup' ? 'Calentamiento' : 'Movilidad';
-    const sectionLabel = (ce.dayType === 'mobility' || ce.dayType === 'warmup') ? '' : ' · '+escapeHtml(ce.section);
-    const detailLabel = ce.detail ? ' · '+escapeHtml(ce.detail) : '';
-    const linkHtml = ce.link ? '<div style="margin-top:3px;"><a class="cr-link" href="'+ce.link+'" target="_blank" rel="noopener">Ver referencia ↗</a></div>' : '';
-    return '<div class="history-row">' +
-      '<div class="hist-body" style="flex:1;">' +
-        '<div class="h-title">'+escapeHtml(ce.name)+'</div>' +
-        '<div class="h-sub">'+dayLabel+sectionLabel+detailLabel+'</div>' +
-        linkHtml +
-      '</div>' +
-      '<button type="button" class="ce-delete" data-id="'+ce.id+'" aria-label="Eliminar">🗑</button>' +
-      '</div>';
+  el.innerHTML = groups.map(g=>{
+    const rows = g.items.map(it=>{
+      const detailLabel = it.d ? ' · '+escapeHtml(it.d) : '';
+      const linkHtml = it.link ? '<div style="margin-top:3px;"><a class="cr-link" href="'+it.link+'" target="_blank" rel="noopener">Ver referencia ↗</a></div>' : '';
+      return '<div class="history-row">' +
+        '<div class="hist-body" style="flex:1;">' +
+          '<div class="h-title">'+escapeHtml(it.n)+'</div>' +
+          '<div class="h-sub">'+escapeHtml(g.label)+detailLabel+'</div>' +
+          linkHtml +
+        '</div>' +
+        '<div class="ce-actions">' +
+          '<button type="button" class="ce-edit" data-key="'+escapeHtml(it.key)+'" aria-label="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>' +
+          '<button type="button" class="ce-delete" data-key="'+escapeHtml(it.key)+'" aria-label="Eliminar">🗑</button>' +
+        '</div>' +
+        '</div>';
+    }).join('');
+    return '<div class="ce-group-title">'+escapeHtml(g.label)+'</div>' + rows;
   }).join('');
+
+  const allItems = groups.flatMap(g=> g.items);
+  function findItem(key){ return allItems.find(it=> it.key === key); }
+
+  el.querySelectorAll('.ce-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const item = findItem(btn.getAttribute('data-key'));
+      if (item) startEditExercise(item);
+    });
+  });
 
   el.querySelectorAll('.ce-delete').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
-      if (!confirm('¿Eliminar este ejercicio de tu rutina fija? Esto no borra los registros de días pasados.')) return;
-      const id = btn.getAttribute('data-id');
-      customExercises = customExercises.filter(ce=> ce.id !== id);
-      await saveCustomExercises();
+      const item = findItem(btn.getAttribute('data-key'));
+      if (!item) return;
+      if (item.custom){
+        if (!confirm('¿Eliminar este ejercicio de tu rutina fija? Esto no borra los registros de días pasados.')) return;
+        customExercises = customExercises.filter(ce=> ce.id !== item.customId);
+        await saveCustomExercises();
+      } else {
+        if (!confirm('¿Quitar este ejercicio de tu rutina? Podés volver a agregarlo manualmente si cambiás de idea.')) return;
+        baseOverrides[item.key] = Object.assign({}, baseOverrides[item.key], { removed:true });
+        await saveBaseOverrides();
+      }
+      if (editingTarget && editingTarget.key === item.key || (editingTarget && editingTarget.id === item.customId)) cancelEditExercise();
       updateSectionOptions();
       renderEditarList();
       renderRutina();
       showToast('Ejercicio eliminado');
     });
   });
+}
+
+function startEditExercise(item){
+  editingTarget = item.custom
+    ? { kind:'custom', id: item.customId, key:item.key }
+    : { kind:'base', key: item.key, dayType: item.dayType, section: item.section };
+
+  document.getElementById('ceName').value = item.n;
+  document.getElementById('ceDetail').value = item.d || '';
+  document.getElementById('ceLink').value = item.link || '';
+  document.getElementById('ceAddBtn').textContent = 'Guardar cambios';
+  document.getElementById('ceCancelEdit').style.display = 'block';
+  document.getElementById('ceFormEyebrow').textContent = 'Editar ejercicio';
+
+  const dayTypeSel = document.getElementById('ceDayType');
+  const sectionWrap = document.getElementById('ceSectionWrap');
+  const editingNote = document.getElementById('ceEditingNote');
+
+  if (editingTarget.kind === 'base'){
+    dayTypeSel.value = item.dayType;
+    dayTypeSel.disabled = true;
+    sectionWrap.style.display = 'none';
+    editingNote.style.display = 'block';
+    editingNote.textContent = item.section
+      ? 'Ejercicio de tu rutina base (sección: '+item.section+'). No se puede mover de día o sección, solo editar sus datos o quitarlo.'
+      : 'Ejercicio de tu rutina base. No se puede mover de día, solo editar sus datos o quitarlo.';
+  } else {
+    dayTypeSel.disabled = false;
+    dayTypeSel.value = item.dayType;
+    updateSectionOptions();
+    if (item.dayType !== 'mobility' && item.dayType !== 'warmup'){
+      const sel = document.getElementById('ceSection');
+      const hasOpt = Array.from(sel.options).some(o=> o.value === item.section);
+      if (hasOpt){ sel.value = item.section; document.getElementById('ceNewSection').style.display = 'none'; }
+    }
+    editingNote.style.display = 'none';
+  }
+
+  document.getElementById('ceFormCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function cancelEditExercise(){
+  editingTarget = null;
+  document.getElementById('ceName').value = '';
+  document.getElementById('ceDetail').value = '';
+  document.getElementById('ceLink').value = '';
+  document.getElementById('ceAddBtn').textContent = 'Agregar ejercicio';
+  document.getElementById('ceCancelEdit').style.display = 'none';
+  document.getElementById('ceFormEyebrow').textContent = 'Agregar ejercicio fijo';
+  document.getElementById('ceEditingNote').style.display = 'none';
+  document.getElementById('ceDayType').disabled = false;
+  updateSectionOptions();
 }
 
 function bindEditarForm(){
@@ -1527,6 +1655,8 @@ function bindEditarForm(){
     document.getElementById('ceNewSection').style.display = isNew ? 'block' : 'none';
   });
 
+  document.getElementById('ceCancelEdit').addEventListener('click', cancelEditExercise);
+
   document.getElementById('ceAddBtn').addEventListener('click', async ()=>{
     const dayType = document.getElementById('ceDayType').value;
     const name = document.getElementById('ceName').value.trim();
@@ -1535,6 +1665,16 @@ function bindEditarForm(){
     if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
 
     if (!name){ showToast('Escribí el nombre del ejercicio'); return; }
+
+    if (editingTarget && editingTarget.kind === 'base'){
+      baseOverrides[editingTarget.key] = { name, detail, link };
+      await saveBaseOverrides();
+      cancelEditExercise();
+      renderEditarList();
+      renderRutina();
+      showToast('Ejercicio actualizado ✓');
+      return;
+    }
 
     let section = '';
     if (dayType !== 'mobility' && dayType !== 'warmup'){
@@ -1545,6 +1685,18 @@ function bindEditarForm(){
       } else {
         section = selVal;
       }
+    }
+
+    if (editingTarget && editingTarget.kind === 'custom'){
+      const ce = customExercises.find(c=> c.id === editingTarget.id);
+      if (ce){ ce.dayType = dayType; ce.section = section; ce.name = name; ce.detail = detail; ce.link = link; }
+      await saveCustomExercises();
+      cancelEditExercise();
+      updateSectionOptions();
+      renderEditarList();
+      renderRutina();
+      showToast('Ejercicio actualizado ✓');
+      return;
     }
 
     customExercises.push({
@@ -1596,6 +1748,17 @@ function blankEntry(dateKey){
 
 function exerciseKey(section, name){ return section + '|' + name; }
 
+function applyBaseOverride(key, item){
+  const ov = baseOverrides[key];
+  if (!ov) return item;
+  if (ov.removed) return null;
+  return Object.assign({}, item, {
+    n: (ov.name !== undefined && ov.name !== '') ? ov.name : item.n,
+    d: (ov.detail !== undefined) ? ov.detail : item.d,
+    link: (ov.link !== undefined) ? ov.link : item.link,
+  });
+}
+
 function getRoutineMeta(dayType){
   const custom = routineLabels[dayType];
   return {
@@ -1606,37 +1769,59 @@ function getRoutineMeta(dayType){
 }
 
 function getSectionsForDay(dayType){
-  const sections = useBaseRoutine
-    ? ROUTINES[dayType].sections.map(sec=>({
-        name: sec.name,
-        exercises: sec.exercises.map(ex=>({ n:ex.n, d:ex.d, link:ex.link, video:ex.video, key: exerciseKey(sec.name, ex.n) }))
-      }))
-    : [];
+  const sections = [];
+  if (useBaseRoutine){
+    ROUTINES[dayType].sections.forEach(sec=>{
+      const exercises = [];
+      sec.exercises.forEach(ex=>{
+        const key = exerciseKey(sec.name, ex.n);
+        const applied = applyBaseOverride(key, { n:ex.n, d:ex.d, link:ex.link, video:ex.video, key });
+        if (applied) exercises.push(Object.assign({}, applied, { isBase:true, dayType:dayType, section:sec.name }));
+      });
+      if (exercises.length) sections.push({ name: sec.name, exercises });
+    });
+  }
   customExercises.filter(ce=> ce.dayType === dayType).forEach(ce=>{
     let sec = sections.find(s=> s.name === ce.section);
     if (!sec){ sec = { name: ce.section, exercises:[] }; sections.push(sec); }
-    sec.exercises.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', video:'', key: exerciseKey(sec.name, 'custom:'+ce.id) });
+    sec.exercises.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', video:'', key: exerciseKey(sec.name, 'custom:'+ce.id), custom:true, customId:ce.id, dayType:dayType, section:sec.name });
   });
   return sections;
 }
 
 function getWarmupItems(){
-  const items = useBaseRoutine ? [
-    { n: WARMUP.cardio.n, d: WARMUP.cardio.d, link:'', key: exerciseKey('Calentamiento', WARMUP.cardio.n) },
-  ].concat(WARMUP.core.map(c=> ({ n:c, d:'', link:'', key: exerciseKey('Calentamiento', c) }))) : [];
+  const items = [];
+  if (useBaseRoutine){
+    const base = [
+      { n: WARMUP.cardio.n, d: WARMUP.cardio.d, link:'' },
+    ].concat(WARMUP.core.map(c=> ({ n:c, d:'', link:'' })));
+    base.forEach(it=>{
+      const key = exerciseKey('Calentamiento', it.n);
+      const applied = applyBaseOverride(key, Object.assign({}, it, { key }));
+      if (applied) items.push(Object.assign({}, applied, { isBase:true, dayType:'warmup', section:null }));
+    });
+  }
   customExercises.filter(ce=> ce.dayType === 'warmup').forEach(ce=>{
-    items.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', key: exerciseKey('Calentamiento','custom:'+ce.id) });
+    items.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', key: exerciseKey('Calentamiento','custom:'+ce.id), custom:true, customId:ce.id, dayType:'warmup', section:null });
   });
   return items;
 }
 
 function getMobilityItems(){
-  const items = useBaseRoutine ? [
-    { n:'Movilidad de piernas', d:'', link: WARMUP.mobility.url, key: exerciseKey('Movilidad','Movilidad de piernas') },
-    { n:'Movilidad de brazos', d:'', link: ARM_MOBILITY_URL, key: exerciseKey('Movilidad','Movilidad de brazos') },
-  ] : [];
+  const items = [];
+  if (useBaseRoutine){
+    const base = [
+      { n:'Movilidad de piernas', d:'', link: WARMUP.mobility.url },
+      { n:'Movilidad de brazos', d:'', link: ARM_MOBILITY_URL },
+    ];
+    base.forEach(it=>{
+      const key = exerciseKey('Movilidad', it.n);
+      const applied = applyBaseOverride(key, Object.assign({}, it, { key }));
+      if (applied) items.push(Object.assign({}, applied, { isBase:true, dayType:'mobility', section:null }));
+    });
+  }
   customExercises.filter(ce=> ce.dayType === 'mobility').forEach(ce=>{
-    items.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', key: exerciseKey('Movilidad','custom:'+ce.id) });
+    items.push({ n: ce.name, d: ce.detail||'', link: ce.link||'', key: exerciseKey('Movilidad','custom:'+ce.id), custom:true, customId:ce.id, dayType:'mobility', section:null });
   });
   return items;
 }
@@ -1679,15 +1864,20 @@ function renderSheetBody(){
   }).join('');
 
   const hh = Math.floor((draft.minutes||0)/60), mm = (draft.minutes||0)%60;
+  const isRest = draft.dayType === 'rest';
+
+  const statusBlock = isRest
+    ? '<p class="note-italic" style="margin:0 0 18px;">Es un día de descanso — no hace falta marcar completo/parcial/no lo hice. Si igual hiciste algo, contalo en "ejercicio extra" o en los comentarios.</p>'
+    : '<div class="field-label">¿Cómo te fue?</div>' +
+      '<div class="pill-row" id="statusRow">' +
+        pillBtn('completo','✅ Completo') + pillBtn('parcial','⚠️ Parcial') + pillBtn('no_realizado','❌ No lo hice') +
+      '</div>';
 
   body.innerHTML =
     '<div class="field-label">Tipo de rutina</div>' +
     '<div class="segmented" id="segWrap">'+segRows+'</div>' +
 
-    '<div class="field-label">¿Cómo te fue?</div>' +
-    '<div class="pill-row" id="statusRow">' +
-      pillBtn('completo','✅ Completo') + pillBtn('parcial','⚠️ Parcial') + pillBtn('no_realizado','❌ No lo hice') +
-    '</div>' +
+    statusBlock +
 
     '<div class="field-label">Tiempo total</div>' +
     '<div class="time-row">' +
@@ -1843,6 +2033,10 @@ function bindSheetInputs(){
 
 async function saveDraft(){
   if (!openDateKey || !draft) return;
+  if (draft.dayType === 'rest'){
+    const hasActivity = !!((draft.extra && draft.extra.trim()) || (draft.comment && draft.comment.trim()) || (draft.minutes > 0));
+    draft.status = hasActivity ? 'completo' : 'no_realizado';
+  }
   entries[openDateKey] = JSON.parse(JSON.stringify(draft));
   await saveEntries();
   renderCalendar();
@@ -1990,6 +2184,7 @@ async function handleAuthChange(user){
     customExercises = [];
     routineLabels = {};
     sectionNotes = { warmup:'', mobility:'' };
+    baseOverrides = {};
     useBaseRoutine = true;
     document.getElementById('loading').style.display = 'none';
     document.getElementById('onboardingScreen').style.display = 'none';
@@ -2017,6 +2212,7 @@ async function chooseOnboarding(useBase){
   customExercises = [];
   routineLabels = {};
   sectionNotes = { warmup:'', mobility:'' };
+  baseOverrides = {};
   await saveOnboardingChoice();
 
   document.getElementById('onboardingScreen').style.display = 'none';
