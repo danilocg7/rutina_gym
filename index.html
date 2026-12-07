@@ -538,6 +538,31 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
+  /* Conteo por tipo de día */
+  .daycount-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+  .daycount-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 14px 12px 18px;position:relative;overflow:hidden;}
+  .daycount-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;}
+  .daycount-card.a::before{background:var(--blue);}
+  .daycount-card.b::before{background:var(--red);}
+  .daycount-num{font-family:var(--display);font-size:30px;font-weight:600;line-height:1;}
+  .daycount-num span{font-size:12px;font-weight:500;color:var(--ink-faint);margin-left:4px;font-family:var(--body);}
+  .daycount-lbl{font-size:12.5px;font-weight:600;margin-top:7px;line-height:1.3;}
+  .daycount-sub{font-size:11px;color:var(--ink-soft);margin-top:3px;}
+
+  /* Versiones y novedades */
+  .settings-menu #changelogBtn:hover{background:var(--surface-2);}
+  .menu-version{font-size:11px;color:var(--ink-faint);padding:6px 12px 4px;border-top:1px solid var(--line);margin-top:4px;}
+  .cl-item{padding:14px 0;border-top:1px solid var(--line);}
+  .cl-item:first-child{border-top:none;padding-top:0;}
+  .cl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .cl-ver{font-family:var(--display);font-size:17px;font-weight:600;}
+  .cl-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px;}
+  .cl-date{font-size:11.5px;color:var(--ink-faint);margin-left:auto;}
+  .cl-title{font-size:13.5px;font-weight:600;margin-top:4px;}
+  .cl-list{margin-top:8px;}
+  .cl-list li{position:relative;font-size:12.5px;color:var(--ink-soft);line-height:1.5;padding:2px 0 2px 16px;}
+  .cl-list li::before{content:"•";position:absolute;left:3px;color:var(--ink-faint);}
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;}
   }
@@ -650,8 +675,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       </button>
       <div class="settings-menu" id="settingsMenu">
+        <button id="changelogBtn" style="color:var(--ink);">Versiones y novedades</button>
         <button id="resetBtn">Reiniciar todos los datos</button>
         <button id="logoutBtn" style="color:var(--ink-soft);">Cerrar sesión</button>
+        <div class="menu-version" id="menuVersion"></div>
       </div>
     </div>
   </header>
@@ -710,6 +737,8 @@
       <div class="stat-card"><div class="stat-num" id="statFallidos">0</div><div class="stat-lbl">Fallé</div></div>
       <div class="stat-card"><div class="stat-num" id="statDescanso">0</div><div class="stat-lbl">Descanso</div></div>
     </div>
+    <div class="section-eyebrow">Veces que entrené cada día</div>
+    <div class="daycount-row" id="dayCounts"></div>
     <div class="section-eyebrow">Mis mejores rachas</div>
     <div id="topStreaks" style="margin-bottom:22px;"></div>
     <div class="section-eyebrow">Promedio por día de la semana</div>
@@ -827,6 +856,16 @@
   </div>
 </div>
 
+<div class="sheet-overlay" id="clOverlay"></div>
+<div class="sheet" id="clSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <h3 style="text-transform:none;">Versiones y novedades</h3>
+    <button class="sh-close" id="clClose" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="sheet-body" id="clBody" style="padding-bottom:24px;"></div>
+</div>
+
 <div class="qr-viewer" id="qrViewer">
   <div class="qr-title">Mi QR</div>
   <button class="qr-close" id="qrClose" aria-label="Cerrar">✕</button>
@@ -847,6 +886,71 @@
 /* ======================================================
    DATOS DE LA RUTINA
    ====================================================== */
+/* ======================================================
+   VERSIONES Y NOVEDADES
+   Para publicar una actualización: agregar un objeto NUEVO al principio de
+   este array (la versión más nueva va primera). La versión que se muestra
+   como "actual" es siempre la primera. "date" es opcional.
+   ====================================================== */
+const CHANGELOG = [
+  { version:'2.0', date:'7 dic 2026', title:'Conteo por tipo de día y registro de versiones', changes:[
+    'Progreso: nuevo conteo de cuántas veces hiciste cada día de rutina (completas y parciales por separado).',
+    'Configuración: nueva opción "Versiones y novedades" con el detalle de cada actualización de la app.'
+  ]},
+  { version:'1.9', date:'7 dic 2026', title:'QR del gimnasio, mejores rachas y calendario más claro', changes:[
+    'Botón redondo junto a la tuerca para guardar y ver el código QR de tu gimnasio; queda en tu cuenta y está en todos tus dispositivos.',
+    'Progreso: tus 3 mejores rachas, con la cantidad de días y las fechas de inicio y fin.',
+    'Progreso: el historial se expande para leer completos el ejercicio extra y los comentarios de cada día.',
+    'Calendario: el color de cada día ahora sigue la rutina que realmente registraste, aunque no sea la que tocaba ese día de la semana.',
+    'Calendario: los días marcados como "No lo hice" llevan una cruz roja y se distinguen de los de descanso.'
+  ]},
+  { version:'1.8', title:'Editar tu rutina base', changes:[
+    'Podés editar (nombre, peso/series/repeticiones o link) o quitar cualquier ejercicio de la rutina que venía por defecto.',
+    'Los días de descanso ya no piden Completo/Parcial/No lo hice: el estado se define solo según lo que cargues ese día.'
+  ]},
+  { version:'1.7', title:'Textos opcionales y estadísticas corregidas', changes:[
+    'Se quitaron los textos fijos de calentamiento y movilidad: ahora cada usuario puede escribir sus propias notas, si quiere.',
+    'Se quitó el botón fijo "Ver movilidad de brazos".',
+    'Los promedios (general y por día de la semana) ya no cuentan los días con 0 horas y 0 minutos.',
+    'La racha ahora suma cualquier día marcado como hecho, también los de descanso.'
+  ]},
+  { version:'1.6', title:'Correcciones para cuentas nuevas', changes:[
+    'La leyenda del calendario usa los nombres que le pusiste a tus días.',
+    'Se arregló el campo de "Nueva sección" al empezar una rutina desde cero.',
+    'El calentamiento ahora se puede editar y marcar día a día.',
+    'Progreso y el "Desde el..." del encabezado cuentan desde tu primer día registrado.'
+  ]},
+  { version:'1.5', title:'Varios usuarios', changes:[
+    'Cada persona se crea su propia cuenta; al entrar por primera vez elige usar la rutina ya creada o armar la suya desde cero.',
+    'Se pueden renombrar los dos días de rutina.',
+    'Cada cuenta nueva arranca con el calendario y el historial vacíos.'
+  ]},
+  { version:'1.4', title:'Pestaña Info', changes:[
+    'Alimentos con calorías, proteínas, carbohidratos, grasas y fibra, con buscador y ordenamiento.',
+    'Tarjetas explicativas de nutrientes y conceptos.'
+  ]},
+  { version:'1.3', title:'Estadísticas nuevas y pestaña Editar', changes:[
+    'Progreso: tarjetas de Entrenando, Fallé y Descanso (el descanso se cuenta solo, sin guardar cada día).',
+    'Pestaña Editar: agregar ejercicios fijos a cualquier día, sección, calentamiento o movilidad, con link opcional.'
+  ]},
+  { version:'1.2', title:'Más herramientas por día', changes:[
+    'Quitar el registro de un día para dejarlo como al principio.',
+    'Progreso: promedio de tiempo por día de la semana.',
+    'Movilidad de piernas y de brazos como ejercicios que se marcan en cada día.'
+  ]},
+  { version:'1.1', title:'Cuenta en la nube', changes:[
+    'Inicio de sesión con email y contraseña.',
+    'Tus datos se guardan en la nube y se sincronizan entre todos tus dispositivos.'
+  ]},
+  { version:'1.0', title:'Primera versión', changes:[
+    'Calendario mensual con los días de rutina (Piernas y pecho + bíceps / Piernas y espalda + tríceps) y los de descanso.',
+    'Ficha de cada día: estado, tiempo total, ejercicio extra, comentarios y checklist de ejercicios hechos / no hechos.',
+    'Pestaña Rutina con todos tus ejercicios, pesos y links.',
+    'Progreso con racha, días completos y promedio de tiempo.'
+  ]}
+];
+const APP_VERSION = CHANGELOG[0].version;
+
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS_LARGOS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DIAS_CORTOS3 = ['dom','lun','mar','mié','jue','vie','sáb'];
@@ -1038,9 +1142,22 @@ function userDocRef(){
   return db.collection('users').doc(currentUser.uid);
 }
 
+// Con poca señal, get() puede tardar mucho: pasados unos segundos usamos la copia guardada en el dispositivo.
+async function fetchUserSnap(){
+  const ref = userDocRef();
+  try{
+    return await Promise.race([
+      ref.get(),
+      new Promise((_, reject)=> setTimeout(()=> reject(new Error('timeout')), 5000))
+    ]);
+  }catch(e){
+    return await ref.get({ source:'cache' });
+  }
+}
+
 async function loadUserData(){
   try{
-    const snap = await userDocRef().get();
+    const snap = await fetchUserSnap();
     if (!snap.exists || typeof snap.data().entriesJson !== 'string'){
       // Cuenta nueva: no copiamos entradas de nadie más — arranca en blanco.
       entries = {};
@@ -1537,6 +1654,7 @@ function renderProgreso(){
   document.getElementById('statDescanso').textContent = stats.descansos;
 
   renderWeekdayAverages();
+  renderDayCounts();
   renderTopStreaks();
 
   const list = document.getElementById('historyList');
@@ -1586,6 +1704,31 @@ function toggleHistoryItem(item){
   const row = item.querySelector('.history-row');
   if (row) row.setAttribute('aria-expanded', String(nowExpanded));
   if (nowExpanded) expandedHistory.add(key); else expandedHistory.delete(key);
+}
+
+/* Cuántas veces hiciste cada día de rutina (completo + parcial). */
+function computeDayCounts(){
+  const counts = { A:{ completo:0, parcial:0 }, B:{ completo:0, parcial:0 } };
+  Object.keys(entries).forEach(key=>{
+    const e = entries[key];
+    if ((e.dayType === 'A' || e.dayType === 'B') && (e.status === 'completo' || e.status === 'parcial')){
+      counts[e.dayType][e.status]++;
+    }
+  });
+  return counts;
+}
+
+function renderDayCounts(){
+  const counts = computeDayCounts();
+  document.getElementById('dayCounts').innerHTML = ['A','B'].map(id=>{
+    const c = counts[id];
+    const total = c.completo + c.parcial;
+    return '<div class="daycount-card '+id.toLowerCase()+'">' +
+      '<div class="daycount-num">'+total+'<span>'+(total === 1 ? 'vez' : 'veces')+'</span></div>' +
+      '<div class="daycount-lbl">'+escapeHtml(getRoutineMeta(id).label)+'</div>' +
+      '<div class="daycount-sub">'+c.completo+(c.completo === 1 ? ' completa' : ' completas')+' · '+c.parcial+(c.parcial === 1 ? ' parcial' : ' parciales')+'</div>' +
+      '</div>';
+  }).join('');
 }
 
 /* Mejores rachas: días seguidos de entrenamiento (completo o parcial).
@@ -2438,6 +2581,33 @@ function showFatalError(kind){
 }
 
 /* ======================================================
+   VERSIONES Y NOVEDADES (visor)
+   ====================================================== */
+function renderChangelog(){
+  document.getElementById('clBody').innerHTML = CHANGELOG.map((v, i)=>{
+    return '<div class="cl-item">' +
+      '<div class="cl-head"><span class="cl-ver">v'+escapeHtml(v.version)+'</span>' +
+      (i === 0 ? '<span class="cl-badge">Actual</span>' : '') +
+      (v.date ? '<span class="cl-date">'+escapeHtml(v.date)+'</span>' : '') + '</div>' +
+      '<div class="cl-title">'+escapeHtml(v.title)+'</div>' +
+      '<ul class="cl-list">'+v.changes.map(c=>'<li>'+escapeHtml(c)+'</li>').join('')+'</ul>' +
+      '</div>';
+  }).join('');
+}
+
+function openChangelog(){
+  renderChangelog();
+  document.getElementById('clBody').scrollTop = 0;
+  document.getElementById('clOverlay').classList.add('open');
+  document.getElementById('clSheet').classList.add('open');
+}
+
+function closeChangelog(){
+  document.getElementById('clOverlay').classList.remove('open');
+  document.getElementById('clSheet').classList.remove('open');
+}
+
+/* ======================================================
    QR DEL GIMNASIO
    ====================================================== */
 const QR_MAX_CHARS = 450000; // el documento de Firestore admite ~1 MB en total
@@ -2569,12 +2739,17 @@ function init(){
     showToast('Datos reiniciados');
   });
 
+  document.getElementById('menuVersion').textContent = 'Versión ' + APP_VERSION;
+  document.getElementById('changelogBtn').addEventListener('click', openChangelog);
+  document.getElementById('clClose').addEventListener('click', closeChangelog);
+  document.getElementById('clOverlay').addEventListener('click', closeChangelog);
+
   document.getElementById('qrBtn').addEventListener('click', onQrButton);
   document.getElementById('qrFileInput').addEventListener('change', onQrFileChosen);
   document.getElementById('qrClose').addEventListener('click', closeQrViewer);
   document.getElementById('qrChange').addEventListener('click', ()=> document.getElementById('qrFileInput').click());
   document.getElementById('qrRemove').addEventListener('click', removeQr);
-  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeQrViewer(); });
+  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape'){ closeQrViewer(); closeChangelog(); } });
 
   const histEl = document.getElementById('historyList');
   histEl.addEventListener('click', (e)=>{
@@ -2596,6 +2771,13 @@ function init(){
 }
 
 init();
+
+// Permite abrir la app (y tu QR) aunque no haya señal, una vez que la abriste con internet.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(e){ console.warn('Service worker no disponible', e); });
+  });
+}
 
 })();
 </script>
