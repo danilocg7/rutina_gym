@@ -210,6 +210,20 @@
   .cal-cell.is-today{box-shadow:0 0 0 2px var(--ink);}
   .cal-cell.is-today.status-completo{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 1.5px var(--green);}
   .cal-cell.is-today.status-parcial{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 1.5px var(--gold);}
+  .cal-cell.is-today.status-no_realizado{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 1.5px var(--ink-faint);}
+
+  /* "No lo hice" en un día de rutina: cruz roja grande sobre la fecha (el descanso queda gris, sin cruz) */
+  .cal-cell.is-missed{box-shadow:inset 0 0 0 1.5px #C62828;}
+  .cal-cell.is-missed.type-A{background:var(--blue-soft);}
+  .cal-cell.is-missed.type-B{background:var(--red-soft);}
+  .cal-cell.is-missed .num{color:var(--ink);opacity:.4;text-decoration:none;}
+  .cal-cell.is-missed .badge{background:#C62828;}
+  .cal-cell.is-missed::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6L18 18M18 6L6 18' stroke='%23C62828' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center/60% no-repeat;
+  }
+  .cal-cell.is-today.is-missed{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 1.5px #C62828;}
+  .legend-x{width:10px;font-size:12px;line-height:1;font-weight:800;color:#C62828;text-align:center;flex-shrink:0;}
 
   .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
   .legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-soft);}
@@ -296,6 +310,47 @@
   .hist-body .h-title{font-size:13.5px;font-weight:600;}
   .hist-body .h-sub{font-size:12px;color:var(--ink-soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .hist-status{font-size:15px;flex-shrink:0;}
+
+  /* Historial expandible */
+  #historyList .history-item{border-top:1px solid var(--line);}
+  #historyList .history-item:first-child{border-top:none;}
+  #historyList .history-row{border-top:none;}
+  #historyList .history-item.has-more .history-row{cursor:pointer;}
+  .hist-chevron{width:16px;height:16px;flex-shrink:0;color:var(--ink-faint);transition:transform .18s ease;}
+  .history-item.expanded .hist-chevron{transform:rotate(180deg);}
+  .history-item.expanded .h-sub{display:none;}
+  .hist-detail{display:none;padding:0 0 14px 77px;}
+  .history-item.expanded .hist-detail{display:block;}
+  .hist-detail .hd-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:10px 0 3px;}
+  .hist-detail .hd-label:first-child{margin-top:0;}
+  .hist-detail .hd-text{font-size:13px;color:var(--ink);line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+
+  /* Mejores rachas */
+  .streak-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:11px 14px;margin-bottom:8px;}
+  .streak-rank{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;font-weight:600;background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line-strong);}
+  .streak-row.r1 .streak-rank{background:var(--gold-soft);color:var(--gold-deep);border-color:#E9D6A0;}
+  .streak-main{flex:1;min-width:0;}
+  .streak-count{font-family:var(--display);font-size:17px;font-weight:600;}
+  .streak-range{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+  .streak-live{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px;flex-shrink:0;}
+
+  /* Visor del QR del gimnasio */
+  .qr-viewer{
+    position:fixed;inset:0;z-index:300;background:#fff;display:none;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:calc(64px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .qr-viewer.open{display:flex;}
+  .qr-stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;}
+  .qr-stage img{max-width:100%;max-height:100%;object-fit:contain;}
+  .qr-close{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:17px;
+  }
+  .qr-title{position:absolute;top:calc(22px + env(safe-area-inset-top));left:20px;font-family:var(--display);font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);}
+  .qr-actions{display:flex;gap:10px;width:100%;max-width:360px;margin-top:16px;}
+  .qr-action{flex:1;padding:13px;border-radius:var(--r-m);border:1.5px solid var(--line-strong);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink);}
+  .qr-action.danger{color:var(--red-deep);}
   .empty-state{
     text-align:center;padding:36px 20px;color:var(--ink-soft);font-size:13.5px;line-height:1.6;
   }
@@ -588,6 +643,9 @@
     </div>
     <div class="header-right">
       <div class="streak-chip" id="streakChip">🔥 <span id="streakNum">0</span></div>
+      <button class="icon-btn" id="qrBtn" aria-label="Mi código QR del gimnasio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"></path></svg>
+      </button>
       <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       </button>
@@ -617,6 +675,7 @@
       <div class="legend-item"><span class="legend-dot" style="background:var(--rest);"></span>Descanso</div>
       <div class="legend-item"><span class="legend-dot" style="background:var(--green);"></span>Completo</div>
       <div class="legend-item"><span class="legend-dot" style="background:var(--gold);"></span>Parcial</div>
+      <div class="legend-item"><span class="legend-x">✕</span>No lo hice</div>
     </div>
   </section>
 
@@ -651,6 +710,8 @@
       <div class="stat-card"><div class="stat-num" id="statFallidos">0</div><div class="stat-lbl">Fallé</div></div>
       <div class="stat-card"><div class="stat-num" id="statDescanso">0</div><div class="stat-lbl">Descanso</div></div>
     </div>
+    <div class="section-eyebrow">Mis mejores rachas</div>
+    <div id="topStreaks" style="margin-bottom:22px;"></div>
     <div class="section-eyebrow">Promedio por día de la semana</div>
     <div id="weekdayAverages" style="margin-bottom:22px;"></div>
     <div class="section-eyebrow">Historial</div>
@@ -765,6 +826,17 @@
     <button class="btn-clear-day" id="sheetClearDay" style="display:none;">Quitar registro de este día</button>
   </div>
 </div>
+
+<div class="qr-viewer" id="qrViewer">
+  <div class="qr-title">Mi QR</div>
+  <button class="qr-close" id="qrClose" aria-label="Cerrar">✕</button>
+  <div class="qr-stage"><img id="qrImg" alt="Código QR del gimnasio"></div>
+  <div class="qr-actions">
+    <button class="qr-action" id="qrChange">Cambiar imagen</button>
+    <button class="qr-action danger" id="qrRemove">Quitar</button>
+  </div>
+</div>
+<input type="file" id="qrFileInput" accept="image/*" style="display:none;">
 
 <div class="toast" id="toast">Guardado</div>
 
@@ -911,6 +983,7 @@ let customExercises = [];
 let routineLabels = {}; // { A:{label}, B:{label} } — nombres personalizados de cada día
 let sectionNotes = { warmup:'', mobility:'' }; // comentarios opcionales del usuario
 let baseOverrides = {}; // { [exerciseKey]: {removed:true} | {name,detail,link} } — ediciones a la rutina base
+let qrImage = ''; // imagen (data URL) del QR del gimnasio
 let editingTarget = null; // null | {kind:'custom', id} | {kind:'base', key, dayType, section}
 let useBaseRoutine = true; // false = el usuario eligió empezar su rutina de cero
 let currentView = 'calendar';
@@ -975,6 +1048,7 @@ async function loadUserData(){
       routineLabels = {};
       sectionNotes = { warmup:'', mobility:'' };
       baseOverrides = {};
+      qrImage = '';
       useBaseRoutine = true;
       return { isNew: true };
     }
@@ -984,6 +1058,7 @@ async function loadUserData(){
     routineLabels = (typeof data.routineLabelsJson === 'string') ? JSON.parse(data.routineLabelsJson) : {};
     sectionNotes = (typeof data.sectionNotesJson === 'string') ? JSON.parse(data.sectionNotesJson) : { warmup:'', mobility:'' };
     baseOverrides = (typeof data.baseOverridesJson === 'string') ? JSON.parse(data.baseOverridesJson) : {};
+    qrImage = (typeof data.qrImage === 'string') ? data.qrImage : '';
     useBaseRoutine = (typeof data.useBaseRoutine === 'boolean') ? data.useBaseRoutine : true;
     return { isNew: false };
   }catch(e){
@@ -993,6 +1068,7 @@ async function loadUserData(){
     routineLabels = {};
     sectionNotes = { warmup:'', mobility:'' };
     baseOverrides = {};
+    qrImage = '';
     useBaseRoutine = true;
     return { isNew: false };
   }
@@ -1019,6 +1095,18 @@ async function saveCustomExercises(){
   }catch(e){
     console.error('No se pudo guardar', e);
     showToast('No se pudo guardar — revisá tu conexión');
+  }
+}
+
+async function saveQrImage(){
+  try{
+    await userDocRef().set({
+      qrImage: qrImage,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge:true });
+  }catch(e){
+    console.error('No se pudo guardar el QR', e);
+    showToast('No se pudo guardar el QR — revisá tu conexión');
   }
 }
 
@@ -1093,6 +1181,12 @@ function startRealtimeSync(){
     if (typeof data.useBaseRoutine === 'boolean' && data.useBaseRoutine !== useBaseRoutine){
       useBaseRoutine = data.useBaseRoutine;
       changedExercises = true;
+    }
+    if (typeof data.qrImage === 'string' && data.qrImage !== qrImage){
+      qrImage = data.qrImage;
+      if (document.getElementById('qrViewer').classList.contains('open')){
+        if (qrImage) document.getElementById('qrImg').src = qrImage; else closeQrViewer();
+      }
     }
     // No pisamos la pantalla si hay una ficha de día abierta, para no perder lo que se está tipeando.
     if (!draft){
@@ -1227,12 +1321,14 @@ function renderCalendar(){
     if (startKey && key < startKey){ cell.classList.add('before-start'); }
     if (key === tKey){ cell.classList.add('is-today'); }
 
-    const type = dayTypeForDate(key);
     const entry = entries[key];
+    // Si ya registraste ese día, manda lo que elegiste (no el día de la semana).
+    const type = (entry && entry.dayType) ? entry.dayType : dayTypeForDate(key);
 
     if (entry){
       if (type !== 'rest') cell.classList.add('type-'+type);
       cell.classList.add('status-'+entry.status);
+      if (entry.status === 'no_realizado' && type !== 'rest') cell.classList.add('is-missed');
     }
 
     const num = document.createElement('div');
@@ -1429,6 +1525,8 @@ function renderWeekdayAverages(){
 /* ======================================================
    RENDER: PROGRESO
    ====================================================== */
+const expandedHistory = new Set();
+
 function renderProgreso(){
   const stats = computeStats();
   document.getElementById('statStreak').textContent = computeStreak();
@@ -1439,6 +1537,7 @@ function renderProgreso(){
   document.getElementById('statDescanso').textContent = stats.descansos;
 
   renderWeekdayAverages();
+  renderTopStreaks();
 
   const list = document.getElementById('historyList');
   const keys = Object.keys(entries).sort().reverse();
@@ -1452,14 +1551,95 @@ function renderProgreso(){
     const type = e.dayType;
     const dotColor = type === 'A' ? 'var(--blue)' : type === 'B' ? 'var(--red)' : 'var(--rest)';
     const label = (type === 'A' || type === 'B') ? getRoutineMeta(type).label : 'Descanso';
-    const icon = e.status === 'completo' ? '✅' : e.status === 'parcial' ? '⚠️' : '❌';
+    const isRestOff = type === 'rest' && e.status === 'no_realizado';
+    const icon = e.status === 'completo' ? '✅' : e.status === 'parcial' ? '⚠️' : (isRestOff ? '💤' : '❌');
     const sub = e.comment || e.extra || '';
-    return '<div class="history-row">' +
+    const hasMore = !!((e.extra && e.extra.trim()) || (e.comment && e.comment.trim()));
+    const expanded = hasMore && expandedHistory.has(key);
+    let detail = '';
+    if (hasMore){
+      detail = '<div class="hist-detail">' +
+        (e.extra && e.extra.trim() ? '<div class="hd-label">Ejercicio extra</div><div class="hd-text">'+escapeHtml(e.extra)+'</div>' : '') +
+        (e.comment && e.comment.trim() ? '<div class="hd-label">Comentarios</div><div class="hd-text">'+escapeHtml(e.comment)+'</div>' : '') +
+        '</div>';
+    }
+    const chevron = hasMore
+      ? '<svg class="hist-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+      : '';
+    return '<div class="history-item'+(hasMore ? ' has-more' : '')+(expanded ? ' expanded' : '')+'" data-key="'+key+'">' +
+      '<div class="history-row"'+(hasMore ? ' role="button" tabindex="0" aria-expanded="'+expanded+'"' : '')+'>' +
       '<div class="hist-date"><div class="d">'+d.getDate()+'</div><div class="m">'+MESES[d.getMonth()].slice(0,3)+'</div></div>' +
       '<div class="hist-dot" style="background:'+dotColor+';"></div>' +
       '<div class="hist-body"><div class="h-title">'+label+' · '+formatMinutes(e.minutes)+'</div>' +
       (sub ? '<div class="h-sub">'+escapeHtml(sub)+'</div>' : '') + '</div>' +
-      '<div class="hist-status">'+icon+'</div>' +
+      '<div class="hist-status">'+icon+'</div>' + chevron +
+      '</div>' + detail +
+      '</div>';
+  }).join('');
+}
+
+function toggleHistoryItem(item){
+  if (!item || !item.classList.contains('has-more')) return;
+  const key = item.getAttribute('data-key');
+  const nowExpanded = !item.classList.contains('expanded');
+  item.classList.toggle('expanded', nowExpanded);
+  const row = item.querySelector('.history-row');
+  if (row) row.setAttribute('aria-expanded', String(nowExpanded));
+  if (nowExpanded) expandedHistory.add(key); else expandedHistory.delete(key);
+}
+
+/* Mejores rachas: días seguidos de entrenamiento (completo o parcial).
+   Los días de descanso no cortan la racha; un día de rutina sin hacer, sí. */
+function computeTopStreaks(){
+  const startKey = getEffectiveStartDate();
+  if (!startKey) return [];
+  const tKey = todayKey();
+  const runs = [];
+  let cur = null;
+  const d = parseKey(startKey);
+  const end = parseKey(tKey);
+  while (d <= end){
+    const key = toKey(d);
+    const e = entries[key];
+    const ok = e && (e.status === 'completo' || e.status === 'parcial');
+    if (ok){
+      if (!cur) cur = { count:0, start:key, end:key, ongoing:false };
+      cur.count++;
+      cur.end = key;
+    } else {
+      const type = e ? e.dayType : dayTypeForDate(key);
+      if (type !== 'rest' && key !== tKey && cur){
+        runs.push(cur);
+        cur = null;
+      }
+    }
+    d.setDate(d.getDate()+1);
+  }
+  if (cur){ cur.ongoing = true; runs.push(cur); }
+  runs.sort((a,b)=> b.count - a.count || (a.end < b.end ? 1 : -1));
+  return runs.slice(0,3);
+}
+
+function formatShortDate(key){
+  const d = parseKey(key);
+  const base = d.getDate() + ' ' + MESES[d.getMonth()].slice(0,3);
+  return d.getFullYear() !== new Date().getFullYear() ? base + ' ' + d.getFullYear() : base;
+}
+
+function renderTopStreaks(){
+  const el = document.getElementById('topStreaks');
+  const runs = computeTopStreaks();
+  if (!runs.length){
+    el.innerHTML = '<div class="empty-state" style="padding:18px 12px;">Todavía no tenés rachas. Marcá tu primer día como hecho para empezar una.</div>';
+    return;
+  }
+  el.innerHTML = runs.map((r, i)=>{
+    const range = r.start === r.end ? formatShortDate(r.start) : formatShortDate(r.start) + ' → ' + formatShortDate(r.end);
+    return '<div class="streak-row r'+(i+1)+'">' +
+      '<div class="streak-rank">'+(i+1)+'</div>' +
+      '<div class="streak-main"><div class="streak-count">'+r.count+(r.count === 1 ? ' día' : ' días')+'</div>' +
+      '<div class="streak-range">'+range+'</div></div>' +
+      (r.ongoing ? '<div class="streak-live">En curso</div>' : '') +
       '</div>';
   }).join('');
 }
@@ -2185,6 +2365,8 @@ async function handleAuthChange(user){
     routineLabels = {};
     sectionNotes = { warmup:'', mobility:'' };
     baseOverrides = {};
+    qrImage = '';
+    closeQrViewer();
     useBaseRoutine = true;
     document.getElementById('loading').style.display = 'none';
     document.getElementById('onboardingScreen').style.display = 'none';
@@ -2213,6 +2395,7 @@ async function chooseOnboarding(useBase){
   routineLabels = {};
   sectionNotes = { warmup:'', mobility:'' };
   baseOverrides = {};
+  qrImage = '';
   await saveOnboardingChoice();
 
   document.getElementById('onboardingScreen').style.display = 'none';
@@ -2252,6 +2435,82 @@ function showFatalError(kind){
     textEl.textContent = 'Todavía no completaste la configuración de tu proyecto.\n\nAbrí este archivo .html con un editor de texto, buscá "firebaseConfig" cerca del principio del <script>, y reemplazá los valores de ejemplo por los de tu proyecto (los sacás de la consola de Firebase: Configuración del proyecto → Tus apps → SDK setup and configuration).';
   }
   document.getElementById('fatalError').style.display = 'flex';
+}
+
+/* ======================================================
+   QR DEL GIMNASIO
+   ====================================================== */
+const QR_MAX_CHARS = 450000; // el documento de Firestore admite ~1 MB en total
+
+function loadImageFromFile(file){
+  return new Promise((resolve, reject)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen')); };
+    img.src = url;
+  });
+}
+
+// Reduce la imagen para que entre cómoda en la base de datos, cuidando que el QR siga siendo nítido.
+async function compressQrFile(file){
+  const img = await loadImageFromFile(file);
+  const sizes = [900, 700, 520, 400];
+  for (const maxSide of sizes){
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const png = canvas.toDataURL('image/png');
+    if (png.length <= QR_MAX_CHARS) return png;
+    const jpg = canvas.toDataURL('image/jpeg', 0.9);
+    if (jpg.length <= QR_MAX_CHARS) return jpg;
+  }
+  throw new Error('La imagen es demasiado pesada');
+}
+
+function openQrViewer(){
+  document.getElementById('qrImg').src = qrImage;
+  document.getElementById('qrViewer').classList.add('open');
+}
+
+function closeQrViewer(){
+  const v = document.getElementById('qrViewer');
+  if (v) v.classList.remove('open');
+}
+
+function onQrButton(){
+  if (qrImage) openQrViewer();
+  else document.getElementById('qrFileInput').click();
+}
+
+async function onQrFileChosen(ev){
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try{
+    showToast('Procesando imagen…');
+    qrImage = await compressQrFile(file);
+    openQrViewer();
+    showToast('QR guardado ✓');
+    saveQrImage(); // sin esperar: si no hay señal se sincroniza cuando vuelva
+  }catch(e){
+    console.error(e);
+    showToast('No se pudo cargar esa imagen');
+  }
+}
+
+function removeQr(){
+  if (!confirm('¿Quitar la imagen del QR?')) return;
+  qrImage = '';
+  closeQrViewer();
+  saveQrImage();
+  showToast('Imagen quitada');
 }
 
 function init(){
@@ -2308,6 +2567,24 @@ function init(){
     if (currentView === 'progreso') renderProgreso();
     document.getElementById('settingsMenu').classList.remove('open');
     showToast('Datos reiniciados');
+  });
+
+  document.getElementById('qrBtn').addEventListener('click', onQrButton);
+  document.getElementById('qrFileInput').addEventListener('change', onQrFileChosen);
+  document.getElementById('qrClose').addEventListener('click', closeQrViewer);
+  document.getElementById('qrChange').addEventListener('click', ()=> document.getElementById('qrFileInput').click());
+  document.getElementById('qrRemove').addEventListener('click', removeQr);
+  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeQrViewer(); });
+
+  const histEl = document.getElementById('historyList');
+  histEl.addEventListener('click', (e)=>{
+    const row = e.target.closest('.history-row');
+    if (row) toggleHistoryItem(row.parentElement);
+  });
+  histEl.addEventListener('keydown', (e)=>{
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest('.history-row');
+    if (row){ e.preventDefault(); toggleHistoryItem(row.parentElement); }
   });
 
   document.getElementById('logoutBtn').addEventListener('click', async ()=>{
