@@ -567,13 +567,52 @@
   .subtab-row{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px;}
   .subtab-btn{flex:1;border:none;background:none;border-radius:999px;padding:9px 6px;font-size:13px;font-weight:600;color:var(--ink-soft);}
   .subtab-btn[data-active="true"]{background:var(--ink);color:var(--bg);}
-  .note-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 14px 10px;margin-bottom:10px;}
-  .note-text{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
-  .note-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;}
-  .note-date{font-size:11px;color:var(--ink-faint);}
-  .note-edit-actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end;}
-  .mini-btn{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink);}
+  .mini-btn{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;}
   .mini-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .mini-btn:disabled{opacity:.45;}
+
+  /* colores pastel (los usan las notas y los selectores de color) */
+  [data-color="violeta"]{--nbg:#E9E0F7;--nbd:#CDBDEB;}
+  [data-color="verde"]{--nbg:#DDF0E0;--nbd:#B4D9BB;}
+  [data-color="rojo"]{--nbg:#F8DFDC;--nbd:#E8B4AE;}
+  [data-color="azul"]{--nbg:#DCE9F8;--nbd:#B2CDEE;}
+  [data-color="amarillo"]{--nbg:#FCF4BE;--nbd:#E8DA8A;}
+  [data-color="naranja"]{--nbg:#FCE1C6;--nbd:#EEC092;}
+  [data-color="dorado"]{--nbg:#EEDDAA;--nbd:#D9C27A;}
+
+  .notes-tools{display:flex;gap:8px;align-items:stretch;margin-bottom:14px;}
+  .notes-tools .form-input{margin-bottom:0;flex:1;min-width:0;}
+  .notes-tools .form-input:disabled{opacity:.5;}
+
+  .note-card{position:relative;background:var(--nbg,var(--surface));border:1px solid var(--nbd,var(--line));border-radius:var(--r-m);padding:12px 14px 10px;margin-bottom:10px;}
+  .note-card.shifting{transition:transform .16s ease;}
+  .note-card.dragging{z-index:20;box-shadow:0 12px 30px rgba(20,21,26,.28);}
+  .note-top{display:flex;align-items:flex-start;gap:6px;}
+  .note-grip{width:26px;height:32px;margin-left:-8px;flex-shrink:0;border:none;background:none;color:var(--ink-soft);opacity:.75;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  .note-grip svg{width:18px;height:18px;}
+  .note-title{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35;padding-top:5px;word-break:break-word;}
+  .note-body{font-size:14px;line-height:1.55;word-break:break-word;margin-top:6px;}
+  .note-body ul,.ne-body ul{list-style:disc;padding-left:22px;margin:4px 0;}
+  .note-body ol,.ne-body ol{list-style:decimal;padding-left:22px;margin:4px 0;}
+  .note-body s,.ne-body s{text-decoration:line-through;}
+  .note-body-inline{flex:1;min-width:0;margin-top:0;padding-top:6px;}
+  .note-foot{margin-top:8px;}
+  .note-date{font-size:11px;color:var(--ink-soft);opacity:.8;}
+
+  /* editor de notas */
+  .note-editor{border-width:1.5px;border-color:var(--nbd,var(--line-strong));}
+  .ne-title{margin-bottom:10px;font-weight:600;background:var(--surface);}
+  .ne-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .ne-btn{min-width:36px;height:36px;padding:0 9px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--surface);font-size:14px;color:var(--ink);}
+  .ne-btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .ne-body{min-height:120px;max-height:50vh;overflow-y:auto;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:var(--r-m);padding:12px 13px;font-size:14px;line-height:1.55;outline:none;word-break:break-word;}
+  .ne-body:focus{border-color:var(--ink-soft);}
+  .ne-body:empty::before{content:attr(data-placeholder);color:var(--ink-faint);}
+  .ne-colors{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 2px;}
+  .swatch{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--nbd,var(--line-strong));background:var(--nbg,var(--surface));position:relative;padding:0;}
+  .swatch.none::after{content:"";position:absolute;left:5px;right:5px;top:50%;border-top:2px solid var(--ink-faint);transform:rotate(-45deg);}
+  .swatch.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);}
+  .note-edit-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;}
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;}
@@ -836,10 +875,10 @@
     </div>
 
     <div id="infoNotes" style="display:none;">
-      <p class="note-italic" style="margin-bottom:12px;">Anotá lo que quieras tener a mano: pesos a subir, ideas, recordatorios. Solo texto.</p>
-      <textarea id="noteInput" placeholder="Escribí una nota…" style="min-height:90px;"></textarea>
-      <button class="btn-primary" id="noteAddBtn" style="margin-top:10px;">Agregar nota</button>
-      <div class="section-eyebrow" style="margin-top:22px;">Tus notas</div>
+      <div class="notes-tools">
+        <input type="search" id="noteSearch" class="form-input" placeholder="Buscar en tus notas…" autocomplete="off">
+        <button type="button" class="mini-btn primary" id="noteNewBtn">+ Nueva nota</button>
+      </div>
       <div id="notesList"></div>
     </div>
   </section>
@@ -919,6 +958,14 @@
    como "actual" es siempre la primera. "date" es opcional.
    ====================================================== */
 const CHANGELOG = [
+  { version:'2.2', date:'13 dic 2026', title:'Notas mucho más completas', changes:[
+    'Notas: ahora podés ponerles título.',
+    'Notas: formato de texto con negrita, cursiva, subrayado, tachado y listas con viñetas o numeradas.',
+    'Notas: colores pastel de fondo (violeta, verde, rojo, azul, amarillo, naranja y dorado).',
+    'Notas: reordenalas arrastrando el ícono de puntos que está a la izquierda de cada nota.',
+    'Notas: buscador por título y contenido.',
+    'Las notas que ya tenías se conservan y se pueden editar con el nuevo formato.'
+  ]},
   { version:'2.1', date:'8 dic 2026', title:'Notas y descanso corregido', changes:[
     'Pestaña Info: nueva sección "Notas" (junto a Alimentos) para guardar notas de solo texto. Se pueden agregar, editar y eliminar, y se sincronizan entre tus dispositivos.',
     'Calendario: un día de descanso con solo comentarios ya no se marca con el tick verde; queda como descanso. Si cargás un ejercicio extra, el tick se mantiene.',
@@ -1211,7 +1258,7 @@ async function loadUserData(){
     sectionNotes = (typeof data.sectionNotesJson === 'string') ? JSON.parse(data.sectionNotesJson) : { warmup:'', mobility:'' };
     baseOverrides = (typeof data.baseOverridesJson === 'string') ? JSON.parse(data.baseOverridesJson) : {};
     qrImage = (typeof data.qrImage === 'string') ? data.qrImage : '';
-    notes = (typeof data.notesJson === 'string') ? JSON.parse(data.notesJson) : [];
+    notes = (typeof data.notesJson === 'string') ? migrateNotes(JSON.parse(data.notesJson)) : [];
     useBaseRoutine = (typeof data.useBaseRoutine === 'boolean') ? data.useBaseRoutine : true;
     return { isNew: false };
   }catch(e){
@@ -1349,8 +1396,8 @@ function startRealtimeSync(){
       changedExercises = true;
     }
     if (typeof data.notesJson === 'string'){
-      notes = JSON.parse(data.notesJson);
-      if (currentView === 'info' && !editingNoteId) renderNotes();
+      notes = migrateNotes(JSON.parse(data.notesJson));
+      if (currentView === 'info' && !editingNoteId && !notesDragging) renderNotes();
     }
     if (typeof data.qrImage === 'string' && data.qrImage !== qrImage){
       qrImage = data.qrImage;
@@ -1672,38 +1719,277 @@ function normalizeEntries(){
 
 /* ======================================================
    NOTAS (dentro de la pestaña Info)
+   Cada nota: { id, title, html, text, color, createdAt, updatedAt }
+   El orden del array es el orden en pantalla (se puede reordenar arrastrando).
    ====================================================== */
+let notesDragging = false;
+
+const NOTE_COLORS = [
+  { id:'', label:'Sin color' }, { id:'violeta', label:'Violeta' }, { id:'verde', label:'Verde' },
+  { id:'rojo', label:'Rojo' }, { id:'azul', label:'Azul' }, { id:'amarillo', label:'Amarillo' },
+  { id:'naranja', label:'Naranja' }, { id:'dorado', label:'Dorado' }
+];
+const NOTE_COLOR_IDS = NOTE_COLORS.map(c=> c.id);
+
+// Formato permitido en las notas (todo lo demás se descarta o se "desenvuelve")
+const NOTE_TAG_MAP = { B:'b', STRONG:'b', I:'i', EM:'i', U:'u', S:'s', STRIKE:'s', DEL:'s', BR:'br', DIV:'div', P:'div', UL:'ul', OL:'ol', LI:'li' };
+const NOTE_DROP_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','NOSCRIPT','TEMPLATE','LINK','META','SVG']);
+
+function cleanNoteNode(node, out){
+  node.childNodes.forEach(ch=>{
+    if (ch.nodeType === 3){
+      out.appendChild(document.createTextNode(ch.nodeValue));
+    } else if (ch.nodeType === 1){
+      const tag = ch.tagName.toUpperCase();
+      if (NOTE_DROP_TAGS.has(tag)) return;
+      const keep = NOTE_TAG_MAP[tag];
+      if (keep){
+        const el = document.createElement(keep);
+        if (keep !== 'br') cleanNoteNode(ch, el);
+        out.appendChild(el);
+      } else {
+        cleanNoteNode(ch, out);
+      }
+    }
+  });
+}
+
+function sanitizeNoteHtml(html){
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html || '';
+  const out = document.createElement('div');
+  cleanNoteNode(tpl.content, out);
+  return out.innerHTML;
+}
+
+function htmlToPlain(html){
+  const withBreaks = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|li|p|ul|ol)>/gi, '\n').replace(/<[^>]+>/g, '');
+  const d = document.createElement('div');
+  d.innerHTML = withBreaks;
+  return d.textContent.replace(/\n{3,}/g, '\n\n');
+}
+
+function plainToHtml(text){
+  return escapeHtml(text || '').replace(/\n/g, '<br>');
+}
+
+// Convierte notas viejas (solo texto) al formato nuevo, conservando el orden en que se veían.
+function migrateNotes(arr){
+  if (!Array.isArray(arr)) return [];
+  const legacy = arr.some(n=> typeof n.html !== 'string');
+  const list = arr.map(n=>{
+    const html = (typeof n.html === 'string') ? sanitizeNoteHtml(n.html) : plainToHtml(n.text);
+    return {
+      id: n.id,
+      title: n.title || '',
+      html: html,
+      text: htmlToPlain(html),
+      color: NOTE_COLOR_IDS.indexOf(n.color) >= 0 ? n.color : '',
+      createdAt: n.createdAt || Date.now(),
+      updatedAt: n.updatedAt || n.createdAt || Date.now()
+    };
+  });
+  if (legacy) list.sort((a,b)=> b.createdAt - a.createdAt);
+  return list;
+}
+
+function normSearch(str){
+  return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 function setInfoSub(sub){
   document.querySelectorAll('#infoSwitch .subtab-btn').forEach(b=>{
     b.setAttribute('data-active', String(b.getAttribute('data-sub') === sub));
   });
   document.getElementById('infoFoods').style.display = sub === 'foods' ? 'block' : 'none';
   document.getElementById('infoNotes').style.display = sub === 'notes' ? 'block' : 'none';
-  if (sub === 'notes') renderNotes();
+  if (sub === 'notes' && !editingNoteId) renderNotes();
+}
+
+function attrEscape(str){
+  return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
+function noteCardHtml(n, canDrag){
+  const edited = n.updatedAt && n.updatedAt - n.createdAt > 60000;
+  const dateTxt = formatShortDate(toKey(new Date(n.createdAt))) + (edited ? ' · editada' : '');
+  const grip = canDrag
+    ? '<button type="button" class="note-grip" data-act="grip" aria-label="Mover nota (arrastrá, o usá las flechas ↑ ↓)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></button>'
+    : '';
+  const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+  const hasBody = !!(n.text && n.text.trim());
+  const bodyHtml = hasBody ? sanitizeNoteHtml(n.html) : '';
+  const actions = '<div class="ce-actions"><button type="button" class="ce-edit" data-act="edit" aria-label="Editar">'+editIcon+'</button>' +
+    '<button type="button" class="ce-delete" data-act="delete" aria-label="Eliminar">🗑</button></div>';
+  // Con título: título arriba y texto debajo. Sin título: el texto ocupa la fila de arriba (más compacto).
+  const top = n.title
+    ? '<div class="note-top">' + grip + '<div class="note-title">'+escapeHtml(n.title)+'</div>' + actions + '</div>' +
+      (hasBody ? '<div class="note-body">'+bodyHtml+'</div>' : '')
+    : '<div class="note-top">' + grip + '<div class="note-body note-body-inline">'+bodyHtml+'</div>' + actions + '</div>';
+  return '<div class="note-card" data-id="'+attrEscape(n.id)+'" data-color="'+n.color+'">' +
+    top +
+    '<div class="note-foot"><span class="note-date">'+dateTxt+'</span></div></div>';
+}
+
+function noteEditorHtml(n){
+  const tools = [
+    ['bold','<b>B</b>','Negrita'], ['italic','<i>I</i>','Cursiva'], ['underline','<u>U</u>','Subrayado'],
+    ['strikeThrough','<s>S</s>','Tachado'], ['insertUnorderedList','•','Lista con viñetas'],
+    ['insertOrderedList','1.','Lista numerada'], ['removeFormat','Tx','Quitar formato']
+  ].map(t=> '<button type="button" class="ne-btn" data-act="fmt" data-cmd="'+t[0]+'" aria-label="'+t[2]+'" title="'+t[2]+'">'+t[1]+'</button>').join('');
+  const swatches = NOTE_COLORS.map(c=>
+    '<button type="button" class="swatch'+(c.id ? '' : ' none')+(c.id === n.color ? ' sel' : '')+'" data-act="color" data-c="'+c.id+'" data-color="'+c.id+'" aria-label="'+c.label+'" title="'+c.label+'"></button>'
+  ).join('');
+  return '<div class="note-card note-editor" data-id="'+attrEscape(n.id)+'" data-color="'+n.color+'">' +
+    '<input type="text" class="form-input ne-title" maxlength="80" placeholder="Título (opcional)" value="'+attrEscape(n.title)+'">' +
+    '<div class="ne-toolbar">'+tools+'</div>' +
+    '<div class="ne-body" contenteditable="true" data-placeholder="Escribí tu nota…">'+sanitizeNoteHtml(n.html)+'</div>' +
+    '<div class="ne-colors">'+swatches+'</div>' +
+    '<div class="note-edit-actions"><button type="button" class="mini-btn" data-act="cancel">Cancelar</button>' +
+    '<button type="button" class="mini-btn primary" data-act="save">Guardar</button></div></div>';
 }
 
 function renderNotes(){
   const el = document.getElementById('notesList');
-  if (!notes.length){
-    el.innerHTML = '<div class="empty-state">Todavía no tenés notas.<br>Escribí la primera arriba.</div>';
+  const searchEl = document.getElementById('noteSearch');
+  const newBtn = document.getElementById('noteNewBtn');
+  const q = normSearch(searchEl.value.trim());
+  searchEl.disabled = !!editingNoteId;
+  newBtn.disabled = !!editingNoteId;
+
+  let html = '';
+  if (editingNoteId === '__new__') html += noteEditorHtml({ id:'__new__', title:'', html:'', color:'' });
+  const list = q ? notes.filter(n=> normSearch(n.title + ' ' + n.text).indexOf(q) >= 0) : notes;
+
+  if (!list.length && editingNoteId !== '__new__'){
+    el.innerHTML = q
+      ? '<div class="empty-state">No encontramos notas con ese texto.</div>'
+      : '<div class="empty-state">Todavía no tenés notas.<br>Tocá "Nueva nota" para escribir la primera.</div>';
     return;
   }
-  const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
-  el.innerHTML = notes.slice().sort((a,b)=> b.createdAt - a.createdAt).map(n=>{
-    if (n.id === editingNoteId){
-      return '<div class="note-card" data-id="'+n.id+'">' +
-        '<textarea class="note-edit-input" style="min-height:90px;">'+escapeHtml(n.text)+'</textarea>' +
-        '<div class="note-edit-actions"><button type="button" class="mini-btn" data-act="cancel">Cancelar</button>' +
-        '<button type="button" class="mini-btn primary" data-act="save">Guardar</button></div></div>';
+  html += list.map(n=> n.id === editingNoteId ? noteEditorHtml(n) : noteCardHtml(n, !q && !editingNoteId)).join('');
+  el.innerHTML = html;
+}
+
+function focusNoteEditor(){
+  const body = document.querySelector('#notesList .ne-body');
+  if (!body) return;
+  body.focus();
+  const sel = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(body);
+  range.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const card = body.closest('.note-card');
+  if (card) card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function updateNoteToolbar(){
+  const body = document.querySelector('#notesList .ne-body');
+  if (!body) return;
+  const sel = window.getSelection();
+  const inside = sel && sel.anchorNode && body.contains(sel.anchorNode);
+  document.querySelectorAll('#notesList .ne-btn[data-cmd]').forEach(btn=>{
+    const cmd = btn.getAttribute('data-cmd');
+    let on = false;
+    if (inside && cmd !== 'removeFormat'){ try{ on = document.queryCommandState(cmd); }catch(e){} }
+    btn.classList.toggle('on', on);
+  });
+}
+
+function saveNoteFromEditor(card){
+  const id = card.getAttribute('data-id');
+  const title = card.querySelector('.ne-title').value.trim();
+  const html = sanitizeNoteHtml(card.querySelector('.ne-body').innerHTML);
+  const text = htmlToPlain(html).trim();
+  if (!title && !text){ showToast('La nota está vacía'); return; }
+  const color = card.getAttribute('data-color') || '';
+  const now = Date.now();
+  const existing = notes.find(n=> n.id === id);
+  if (existing){
+    existing.title = title;
+    existing.html = text ? html : '';
+    existing.text = text;
+    existing.color = color;
+    existing.updatedAt = now;
+  } else {
+    notes.unshift({ id: (id === '__new__' ? 'n_'+now+'_'+Math.random().toString(36).slice(2,6) : id),
+      title, html: text ? html : '', text, color, createdAt: now, updatedAt: now });
+  }
+  editingNoteId = null;
+  renderNotes();
+  saveNotes(); // sin esperar: si no hay señal se sincroniza cuando vuelva
+  showToast(existing ? 'Nota actualizada ✓' : 'Nota guardada ✓');
+}
+
+function moveNote(from, to){
+  if (to < 0 || to >= notes.length || from === to) return;
+  const item = notes.splice(from, 1)[0];
+  notes.splice(to, 0, item);
+}
+
+// Arrastrar para reordenar (funciona con mouse y con el dedo, desde el ícono de puntos)
+function startNoteDrag(e, grip){
+  const card = grip.closest('.note-card');
+  const list = document.getElementById('notesList');
+  const cards = Array.prototype.slice.call(list.querySelectorAll('.note-card:not(.note-editor)'));
+  const oldIndex = cards.indexOf(card);
+  if (oldIndex < 0) return;
+  e.preventDefault();
+  notesDragging = true;
+  try{ grip.setPointerCapture(e.pointerId); }catch(err){}
+
+  const gap = 10;
+  const startY = e.clientY, startScroll = window.scrollY;
+  const mids = cards.map(c=>{ const r = c.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2; });
+  const shift = card.offsetHeight + gap;
+  let lastY = startY, newIndex = oldIndex, raf = 0;
+
+  card.classList.add('dragging');
+  cards.forEach(c=>{ if (c !== card) c.classList.add('shifting'); });
+
+  function update(){
+    const dy = (lastY - startY) + (window.scrollY - startScroll);
+    card.style.transform = 'translateY(' + dy + 'px)';
+    const center = mids[oldIndex] + dy;
+    let idx = 0;
+    cards.forEach((c, i)=>{ if (i !== oldIndex && mids[i] < center) idx++; });
+    newIndex = idx;
+    cards.forEach((c, i)=>{
+      if (i === oldIndex) return;
+      let t = 0;
+      if (i > oldIndex && i <= newIndex) t = -shift;
+      else if (i < oldIndex && i >= newIndex) t = shift;
+      c.style.transform = t ? 'translateY(' + t + 'px)' : '';
+    });
+  }
+  function tick(){
+    if (!notesDragging) return;
+    const vh = window.innerHeight;
+    if (lastY < 90) window.scrollBy(0, -14);
+    else if (lastY > vh - 110) window.scrollBy(0, 14);
+    update();
+    raf = requestAnimationFrame(tick);
+  }
+  function onMove(ev){ lastY = ev.clientY; update(); }
+  function finish(){
+    grip.removeEventListener('pointermove', onMove);
+    grip.removeEventListener('pointerup', finish);
+    grip.removeEventListener('pointercancel', finish);
+    cancelAnimationFrame(raf);
+    notesDragging = false;
+    cards.forEach(c=>{ c.classList.remove('dragging','shifting'); c.style.transform = ''; });
+    if (newIndex !== oldIndex){
+      moveNote(oldIndex, newIndex);
+      renderNotes();
+      saveNotes();
     }
-    const edited = n.updatedAt && n.updatedAt - n.createdAt > 60000;
-    const dateTxt = formatShortDate(toKey(new Date(n.createdAt))) + (edited ? ' · editada' : '');
-    return '<div class="note-card" data-id="'+n.id+'">' +
-      '<div class="note-text">'+escapeHtml(n.text)+'</div>' +
-      '<div class="note-foot"><span class="note-date">'+dateTxt+'</span>' +
-      '<div class="ce-actions"><button type="button" class="ce-edit" data-act="edit" aria-label="Editar">'+editIcon+'</button>' +
-      '<button type="button" class="ce-delete" data-act="delete" aria-label="Eliminar">🗑</button></div></div></div>';
-  }).join('');
+  }
+  grip.addEventListener('pointermove', onMove);
+  grip.addEventListener('pointerup', finish);
+  grip.addEventListener('pointercancel', finish);
+  raf = requestAnimationFrame(tick);
 }
 
 function bindNotes(){
@@ -1711,45 +1997,87 @@ function bindNotes(){
     b.addEventListener('click', ()=> setInfoSub(b.getAttribute('data-sub')));
   });
 
-  document.getElementById('noteAddBtn').addEventListener('click', ()=>{
-    const input = document.getElementById('noteInput');
-    const text = input.value.trim();
-    if (!text){ showToast('Escribí algo para la nota'); return; }
-    const now = Date.now();
-    notes.push({ id:'n_'+now+'_'+Math.random().toString(36).slice(2,6), text, createdAt:now, updatedAt:now });
-    input.value = '';
+  document.getElementById('noteSearch').addEventListener('input', renderNotes);
+
+  document.getElementById('noteNewBtn').addEventListener('click', ()=>{
+    document.getElementById('noteSearch').value = '';
+    editingNoteId = '__new__';
     renderNotes();
-    saveNotes(); // sin esperar: si no hay señal se sincroniza cuando vuelva
-    showToast('Nota guardada ✓');
+    focusNoteEditor();
   });
 
-  document.getElementById('notesList').addEventListener('click', (e)=>{
+  const list = document.getElementById('notesList');
+
+  // Los botones de formato no deben quitarle el foco ni la selección al texto
+  const keepSelection = (e)=>{ if (e.target.closest('.ne-btn')) e.preventDefault(); };
+  list.addEventListener('mousedown', keepSelection);
+  list.addEventListener('pointerdown', (e)=>{
+    keepSelection(e);
+    const grip = e.target.closest('.note-grip');
+    if (grip) startNoteDrag(e, grip);
+  });
+
+  // Pegar siempre como texto plano (sin traer estilos de otras páginas)
+  list.addEventListener('paste', (e)=>{
+    if (!e.target.closest('.ne-body')) return;
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
+
+  // Si se borra todo el texto, que vuelva a verse el "Escribí tu nota…"
+  list.addEventListener('input', (e)=>{
+    const body = e.target.closest('.ne-body');
+    if (body && !body.textContent.trim() && !body.querySelector('li')) body.innerHTML = '';
+    updateNoteToolbar();
+  });
+
+  document.addEventListener('selectionchange', updateNoteToolbar);
+
+  // Reordenar con el teclado: flechas ↑ ↓ con el ícono de puntos enfocado
+  list.addEventListener('keydown', (e)=>{
+    const grip = e.target.closest && e.target.closest('.note-grip');
+    if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const id = grip.closest('.note-card').getAttribute('data-id');
+    const from = notes.findIndex(n=> n.id === id);
+    moveNote(from, from + (e.key === 'ArrowUp' ? -1 : 1));
+    renderNotes();
+    saveNotes();
+    const again = document.querySelector('#notesList .note-card[data-id="'+id+'"] .note-grip');
+    if (again) again.focus();
+  });
+
+  list.addEventListener('click', (e)=>{
     const btn = e.target.closest('button[data-act]');
     if (!btn) return;
     const card = btn.closest('.note-card');
-    const id = card.getAttribute('data-id');
     const act = btn.getAttribute('data-act');
-    if (act === 'edit'){
+    const id = card.getAttribute('data-id');
+
+    if (act === 'fmt'){
+      const body = card.querySelector('.ne-body');
+      const sel = window.getSelection();
+      if (!(sel && sel.anchorNode && body.contains(sel.anchorNode))) body.focus();
+      document.execCommand('styleWithCSS', false, false);
+      document.execCommand(btn.getAttribute('data-cmd'), false, null);
+      updateNoteToolbar();
+    } else if (act === 'color'){
+      const c = btn.getAttribute('data-c');
+      card.setAttribute('data-color', c);
+      card.querySelectorAll('.swatch').forEach(sw=> sw.classList.toggle('sel', sw === btn));
+    } else if (act === 'edit'){
       editingNoteId = id;
       renderNotes();
-      const ta = document.querySelector('#notesList .note-edit-input');
-      if (ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      focusNoteEditor();
     } else if (act === 'cancel'){
       editingNoteId = null;
       renderNotes();
     } else if (act === 'save'){
-      const val = card.querySelector('.note-edit-input').value.trim();
-      if (!val){ showToast('La nota no puede quedar vacía'); return; }
-      const n = notes.find(x=> x.id === id);
-      if (n){ n.text = val; n.updatedAt = Date.now(); }
-      editingNoteId = null;
-      renderNotes();
-      saveNotes();
-      showToast('Nota actualizada ✓');
+      saveNoteFromEditor(card);
     } else if (act === 'delete'){
       if (!confirm('¿Eliminar esta nota?')) return;
       notes = notes.filter(x=> x.id !== id);
-      if (editingNoteId === id) editingNoteId = null;
       renderNotes();
       saveNotes();
       showToast('Nota eliminada');
@@ -2545,7 +2873,7 @@ function setView(view){
     b.classList.toggle('active', b.getAttribute('data-view') === view);
   });
   if (view === 'progreso') renderProgreso();
-  if (view === 'info') renderNotes();
+  if (view === 'info' && !editingNoteId) renderNotes();
   if (view === 'editar'){ renderEditarList(); fillLabelInputs(); updateDayTypeOptions(); }
 }
 
@@ -2670,7 +2998,7 @@ async function handleAuthChange(user){
     qrImage = '';
     notes = [];
     editingNoteId = null;
-    document.getElementById('noteInput').value = '';
+    document.getElementById('noteSearch').value = '';
     setInfoSub('foods');
     closeQrViewer();
     useBaseRoutine = true;
